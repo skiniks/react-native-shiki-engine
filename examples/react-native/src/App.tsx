@@ -3,11 +3,11 @@ import React, { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { isNativeEngineAvailable } from 'react-native-shiki-engine'
-import { TokenDisplay } from './components/TokenDisplay'
+import { TokenDisplay } from '../../shared/components/TokenDisplay'
+import { useHighlighter } from '../../shared/hooks/useHighlighter'
+import { rustExample } from '../../shared/snippets/rust-example'
+import { styles } from '../../shared/styles'
 import { HighlighterProvider } from './contexts/highlighter'
-import { useHighlighter } from './hooks/useHighlighter'
-import { rustExample } from './snippets/rust-example'
-import { styles } from './styles'
 
 function ShikiDemo() {
   const [engineStatus, setEngineStatus] = useState('Initializing...')
