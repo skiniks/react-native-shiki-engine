@@ -23,8 +23,8 @@ catalogs:
     release-it: ^21.1.1
     vite-plus: ^1.4.0
   eslint:
-    '@rari/lint': ^0.1.5
-    eslint: ^10.13.0
+    '@rari/lint': ^0.2.0
+    eslint: ^10.16.0
   react:
     '@react-native/babel-preset': 0.88.1
     '@react-native/codegen': 0.88.1
