@@ -39,7 +39,7 @@ OnigCacheStats get_pattern_cache_stats(void);
 
 OnigContext* create_scanner(const char** patterns, int pattern_count, size_t max_cache_size);
 
-OnigResult* find_next_match(OnigContext* context, const char* text, int start_pos);
+OnigResult* find_next_match(OnigContext* context, const char* text, int text_length, uint64_t string_id, int start_pos);
 void free_result(OnigResult* result);
 void free_scanner(OnigContext* context);
 

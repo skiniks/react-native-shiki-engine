@@ -28,12 +28,6 @@ export const monorepoEslintConfigs: Linter.Config[] = [
   {
     ignores: monorepoIgnorePatterns,
   },
-  {
-    files: ['**/scripts/**/*.{ts,tsx,mts,cts}'],
-    rules: {
-      'no-console': 'off',
-    },
-  },
 ]
 
 export const monorepoFmt: OxfmtConfig = {

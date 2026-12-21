@@ -1,14 +1,10 @@
 {
   "name": "react-native-shiki-engine-monorepo",
-  "type": "module",
   "private": true,
-  "packageManager": "pnpm@12.16.1",
   "description": "Shiki syntax highlighting for React Native - Monorepo",
-  "author": "Ryan Skinner <hello@ryanskinner.com> (https://github.com/skiniks)",
   "license": "MIT",
-  "engines": {
-    "node": ">=22.18.0"
-  },
+  "author": "Ryan Skinner <hello@ryanskinner.com> (https://github.com/skiniks)",
+  "type": "module",
   "scripts": {
     "postinstall": "git submodule update --init --recursive packages/react-native-shiki-engine/third_party/oniguruma",
     "clean": "node scripts/clean.ts",
@@ -17,8 +13,8 @@
     "test": "pnpm --filter react-native-shiki-engine test",
     "fmt": "vp fmt",
     "fmt:check": "vp fmt --check",
-    "lint": "pnpm --filter react-native-shiki-engine build && pnpm fmt:check && pnpm -r run lint && eslint packages/ examples/ scripts/ eslint.config.ts vite.config.ts package.json pnpm-workspace.yaml",
-    "lint:fix": "pnpm --filter react-native-shiki-engine build && pnpm fmt && pnpm -r run lint:fix && eslint packages/ examples/ scripts/ eslint.config.ts vite.config.ts package.json pnpm-workspace.yaml --fix",
+    "lint": "pnpm --filter react-native-shiki-engine build && pnpm fmt:check && pnpm -r run lint && vp lint scripts .config eslint.config.ts vite.config.ts && eslint packages/ examples/ package.json pnpm-workspace.yaml",
+    "lint:fix": "pnpm --filter react-native-shiki-engine build && pnpm fmt && pnpm -r run lint:fix && vp lint scripts .config eslint.config.ts vite.config.ts --fix && eslint packages/ examples/ package.json pnpm-workspace.yaml --fix",
     "lint:cpp": "scripts/clang-format.sh",
     "lint:kt": "scripts/ktlint.sh",
     "lint:all": "pnpm lint:fix && pnpm lint:cpp && pnpm lint:kt",
@@ -33,5 +29,9 @@
     "release-it": "catalog:build",
     "typescript": "catalog:types",
     "vite-plus": "catalog:build"
-  }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "packageManager": "pnpm@12.16.1"
 }
