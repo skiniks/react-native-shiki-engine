@@ -41,54 +41,29 @@ build_arch() {
     local arch=$1
     local platform=$2
     local build_dir="$BUILD_DIR/${platform}-${arch}"
+    local sdk="iphoneos"
+
+    if [ "$platform" == "simulator" ]; then
+        sdk="iphonesimulator"
+    fi
 
     echo "Building for $arch ($platform)..."
 
-    mkdir -p "$build_dir"
-    cd "$ONIGURUMA_DIR" || exit 1
-
-    make distclean >/dev/null 2>&1 || true
-
-    if [ ! -f "configure" ]; then
-        ./autogen.sh || exit 1
-    fi
-
-    if [ "$platform" == "simulator" ]; then
-        export SDK="iphonesimulator"
-        export PLATFORM="iPhoneSimulator"
-    else
-        export SDK="iphoneos"
-        export PLATFORM="iPhoneOS"
-    fi
-
-    export SDKROOT="$(xcrun --sdk $SDK --show-sdk-path)"
-    export DEVELOPER_DIR="$(xcode-select -p)"
-    export CC="$(xcrun -find -sdk $SDK clang)"
-    export CXX="$(xcrun -find -sdk $SDK clang++)"
-
-    # Add flags for deterministic builds
+    # Deterministic archives
     export ZERO_AR_DATE=1
-    export ZERO_TIMESTAMP=1
 
-    if [ "$platform" == "simulator" ]; then
-        export CFLAGS="-arch $arch -isysroot $SDKROOT -mios-simulator-version-min=$MIN_IOS_VERSION -I$SDKROOT/usr/include -fembed-bitcode -DONIGURUMA_VERSION=\"$ONIG_VERSION\""
-        export LDFLAGS="-arch $arch -isysroot $SDKROOT"
-    else
-        export CFLAGS="-arch $arch -isysroot $SDKROOT -miphoneos-version-min=$MIN_IOS_VERSION -I$SDKROOT/usr/include -fembed-bitcode -DONIGURUMA_VERSION=\"$ONIG_VERSION\""
-        export LDFLAGS="-arch $arch -isysroot $SDKROOT"
-    fi
+    cmake -S "$SCRIPT_DIR/oniguruma" -B "$build_dir" \
+        -DCMAKE_SYSTEM_NAME=iOS \
+        -DCMAKE_OSX_SYSROOT="$sdk" \
+        -DCMAKE_OSX_ARCHITECTURES="$arch" \
+        -DCMAKE_OSX_DEPLOYMENT_TARGET="$MIN_IOS_VERSION" \
+        -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+        -DCMAKE_BUILD_TYPE=Release || exit 1
+    cmake --build "$build_dir" --target onig_prebuilt --parallel || exit 1
 
-    ./configure --host="$arch-apple-darwin" \
-                --prefix="$build_dir" \
-                --enable-static \
-                --disable-shared \
-                --disable-dependency-tracking || exit 1
-
-    make clean
-    make -j$(sysctl -n hw.ncpu) || exit 1
-    make install || exit 1
-
-    cd - > /dev/null
+    mkdir -p "$build_dir/lib" "$build_dir/include"
+    cp "$build_dir/libonig.a" "$build_dir/lib/" || exit 1
+    cp "$ONIGURUMA_DIR/src/oniguruma.h" "$build_dir/include/" || exit 1
 }
 
 create_fat_libraries() {
