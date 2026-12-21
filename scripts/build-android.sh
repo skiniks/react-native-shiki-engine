@@ -46,80 +46,23 @@ create_license_bundle() {
 build_arch() {
     local arch=$1
     local build_dir="$BUILD_DIR/$arch"
-    local host_os
-    case "$(uname -s)" in
-        Darwin*)  host_os="darwin-x86_64" ;;
-        Linux*)   host_os="linux-x86_64" ;;
-        MINGW*)   host_os="windows-x86_64" ;;
-        *)        echo "Unknown operating system"; exit 1 ;;
-    esac
-    local toolchain="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$host_os"
 
     echo "Building for $arch..."
 
-    # Set up architecture-specific variables
-    case $arch in
-        "arm64-v8a")
-            TARGET=aarch64-linux-android
-            ;;
-        "armeabi-v7a")
-            TARGET=armv7a-linux-androideabi
-            ;;
-        "x86")
-            TARGET=i686-linux-android
-            ;;
-        "x86_64")
-            TARGET=x86_64-linux-android
-            ;;
-        *)
-            echo "Unknown architecture: $arch"
-            exit 1
-            ;;
-    esac
-
-    mkdir -p "$build_dir"
-    cd "$ONIGURUMA_DIR" || exit 1
-
-    make distclean >/dev/null 2>&1 || true
-
-    if [ ! -f "configure" ]; then
-        ./autogen.sh || exit 1
-    fi
-
-    # Set up the build environment
-    export CC="$toolchain/bin/$TARGET$MIN_SDK-clang"
-    export CXX="$toolchain/bin/$TARGET$MIN_SDK-clang++"
-    export AR="$toolchain/bin/llvm-ar"
-    export RANLIB="$toolchain/bin/llvm-ranlib"
-    export STRIP="$toolchain/bin/llvm-strip"
-
-    # Configure flags for Android
-    export CFLAGS="-fPIC -O2 -DANDROID -D__ANDROID_API__=$MIN_SDK -DONIGURUMA_VERSION=\"$ONIG_VERSION\""
-    export LDFLAGS="-fPIC"
-
-    ./configure --host="$TARGET" \
-                --prefix="$build_dir" \
-                --enable-shared \
-                --disable-static \
-                --disable-dependency-tracking || exit 1
-
-    make clean
-    if command -v nproc >/dev/null 2>&1; then
-        make -j$(nproc)
-    else
-        make -j$(sysctl -n hw.ncpu 2>/dev/null || echo 4)
-    fi
-    make install || exit 1
+    cmake -S "$SCRIPT_DIR/oniguruma" -B "$build_dir" \
+        -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+        -DANDROID_ABI="$arch" \
+        -DANDROID_PLATFORM="android-$MIN_SDK" \
+        -DCMAKE_BUILD_TYPE=Release || exit 1
+    cmake --build "$build_dir" --target onig_prebuilt --parallel || exit 1
 
     # Copy the shared library to the jniLibs directory
     mkdir -p "$ANDROID_DIR/src/main/jniLibs/$arch"
-    cp "$build_dir/lib/libonig.so" "$ANDROID_DIR/src/main/jniLibs/$arch/"
+    cp "$build_dir/libonig.so" "$ANDROID_DIR/src/main/jniLibs/$arch/" || exit 1
 
     # Copy headers to the include directory
     mkdir -p "$ANDROID_DIR/src/main/cpp/include"
-    cp -R "$build_dir/include/"* "$ANDROID_DIR/src/main/cpp/include/"
-
-    cd - > /dev/null
+    cp "$ONIGURUMA_DIR/src/oniguruma.h" "$ANDROID_DIR/src/main/cpp/include/" || exit 1
 }
 
 # Create build metadata
