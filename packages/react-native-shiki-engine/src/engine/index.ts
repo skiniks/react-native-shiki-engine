@@ -32,7 +32,9 @@ function assertNonNegativeInt(value: number | undefined, name: string): number |
 }
 
 function getModule(): Spec | null {
-  return TurboModuleRegistry.get<Spec>('ShikiEngine') ?? null
+  const registry = TurboModuleRegistry as typeof TurboModuleRegistry | undefined
+  if (typeof registry?.get !== 'function') return null
+  return registry.get<Spec>('ShikiEngine') ?? null
 }
 
 function createStringFinalizer(release: (stringId: number) => void): {
