@@ -447,7 +447,8 @@ The module uses a three-layer architecture optimizing for both performance and d
 
 3. **Oniguruma Core** (vendored)
    - Native Oniguruma regex engine
-   - Multi-pattern search via leftmost `onig_search` over shared compiled patterns
+   - Single-pass multi-pattern search with Oniguruma's RegSet, over shared compiled patterns
+   - Cached per-pattern results on lines of 1,000 bytes or more
    - UTF-8 matching with Unicode support
    - Configurable match/retry limits on init
 
