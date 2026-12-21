@@ -29,11 +29,7 @@ jobs:
           persist-credentials: false
 
       - name: Install clang-format
-        run: |
-          wget -O - https://apt.llvm.org/llvm-snapshot.gpg.key | sudo apt-key add -
-          sudo add-apt-repository "deb http://apt.llvm.org/jammy/ llvm-toolchain-jammy-16 main"
-          sudo apt-get update
-          sudo apt-get install -y clang-format-16
+        run: pipx install --suffix=-16 clang-format==16.0.6
 
       - name: Check CPP formatting
         run: |
