@@ -124,8 +124,13 @@ namespace {
     return packed;
   }
 
-  std::optional<jsi::Array>
-  search_with_string(jsi::Runtime& rt, OnigContext* context, const InternedString& text, double startPosition) {
+  std::optional<jsi::Array> search_with_string(
+    jsi::Runtime& rt,
+    OnigContext* context,
+    const InternedString& text,
+    double stringId,
+    double startPosition
+  ) {
     int start_byte = 0;
     if (text.ascii) {
       start_byte = static_cast<int>(startPosition);
@@ -136,7 +141,13 @@ namespace {
       start_byte = utf16_to_byte_offset(text.b2u, static_cast<int>(startPosition));
     }
 
-    OnigResult* result = find_next_match(context, text.utf8.c_str(), start_byte);
+    OnigResult* result = find_next_match(
+      context,
+      text.utf8.data(),
+      static_cast<int>(text.utf8.size()),
+      static_cast<uint64_t>(stringId),
+      start_byte
+    );
     if (!result) {
       return std::nullopt;
     }
@@ -245,7 +256,7 @@ NativeShikiEngineModule::findNextMatchSync(jsi::Runtime& rt, double scannerId, d
     text = it->second;
   }
 
-  return search_with_string(rt, context, *text, startPosition);
+  return search_with_string(rt, context, *text, stringId, startPosition);
 }
 
 void NativeShikiEngineModule::destroyScanner(jsi::Runtime& rt, double scannerId) {

@@ -20,11 +20,11 @@ catalogs:
   build:
     '@release-it/conventional-changelog': ^12.0.2
     react-native-builder-bob: ^0.44.1
-    release-it: ^21.1.1
-    vite-plus: ^1.4.0
+    release-it: ^21.3.0
+    vite-plus: ^1.11.1
   eslint:
-    '@rari/lint': ^0.1.5
-    eslint: ^10.13.0
+    '@rari/lint': ^0.3.1
+    eslint: ^10.17.0
   react:
     '@react-native/babel-preset': 0.88.1
     '@react-native/codegen': 0.88.1
@@ -41,18 +41,18 @@ catalogs:
     '@react-native-community/cli-platform-android': ^20.2.0
     '@react-native-community/cli-platform-ios': ^20.2.0
   shiki:
-    '@shikijs/core': ^4.5.0
-    '@shikijs/engine-oniguruma': ^4.5.0
-    '@shikijs/langs': ^4.5.0
-    '@shikijs/themes': ^4.5.0
-    '@shikijs/types': ^4.5.0
+    '@shikijs/core': ^4.6.1
+    '@shikijs/engine-oniguruma': ^4.6.1
+    '@shikijs/langs': ^4.6.1
+    '@shikijs/themes': ^4.6.1
+    '@shikijs/types': ^4.6.1
     '@shikijs/vscode-textmate': ^10.1.0
   types:
-    '@types/node': ^26.6.6
+    '@types/node': ^26.6.12
     '@types/react': 19.2.18
     # https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0
     typescript: npm:@typescript/typescript6@^6.0.2
-    typescript-7: npm:typescript@^7.0.2
+    typescript-7: npm:typescript@^7.1.2
 
 allowBuilds:
   msgpackr-extract: true

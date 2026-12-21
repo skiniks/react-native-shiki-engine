@@ -7,6 +7,7 @@
 #include <new>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "onig_context.hpp"
@@ -14,6 +15,8 @@
 #include "regex_memory.hpp"
 
 namespace {
+
+constexpr int kRegSetMaxTextLength = 1000;
 
 struct GlobalPatternCache {
   std::mutex mutex;
@@ -97,7 +100,8 @@ std::shared_ptr<CachedRegex> compile_pattern(const char* pattern) {
     return nullptr;
   }
 
-  return std::make_shared<CachedRegex>(regex, estimate_pattern_memory(pattern, regex));
+  const bool has_g_anchor = strstr(pattern, "\\G") != nullptr;
+  return std::make_shared<CachedRegex>(regex, estimate_pattern_memory(pattern, regex), has_g_anchor);
 }
 
 std::shared_ptr<CachedRegex> get_or_compile(const char* pattern) {
@@ -120,6 +124,128 @@ std::shared_ptr<CachedRegex> get_or_compile(const char* pattern) {
   g.entries.emplace(pattern, compiled);
   trim_unlocked(g, false);
   return compiled;
+}
+
+OnigRegSet* create_regset(const std::vector<std::shared_ptr<CachedRegex>>& patterns) {
+  std::vector<regex_t*> regexes;
+  regexes.reserve(patterns.size());
+  for (const auto& pattern : patterns) {
+    regexes.push_back(pattern->regex);
+  }
+
+  OnigRegSet* regset = nullptr;
+  if (onig_regset_new(&regset, static_cast<int>(regexes.size()), regexes.data()) != ONIG_NORMAL) {
+    return nullptr;
+  }
+  return regset;
+}
+
+void free_regset(OnigRegSet* regset) {
+  if (!regset) {
+    return;
+  }
+  for (int i = onig_regset_number_of_regex(regset) - 1; i >= 0; i--) {
+    onig_regset_replace(regset, i, nullptr);
+  }
+  onig_regset_free(regset);
+}
+
+void free_context(OnigContext* context) {
+  free_regset(context->regset);
+  for (auto& search : context->searches) {
+    if (search.region) {
+      onig_region_free(search.region, 1);
+    }
+  }
+  delete context;
+}
+
+struct ContextDeleter {
+  void operator()(OnigContext* context) const {
+    free_context(context);
+  }
+};
+
+struct SearchMatch {
+  int index = -1;
+  const OnigRegion* region = nullptr;
+};
+
+int search_regset(OnigContext* context, const char* text, int text_length, int start_pos, SearchMatch& match) {
+  const auto* str = reinterpret_cast<const OnigUChar*>(text);
+  const auto* end = str + text_length;
+  int match_pos = 0;
+  const int r = onig_regset_search(
+    context->regset,
+    str,
+    end,
+    str + start_pos,
+    end,
+    ONIG_REGSET_POSITION_LEAD,
+    ONIG_OPTION_NONE,
+    &match_pos
+  );
+  if (r >= 0) {
+    match.index = r;
+    match.region = onig_regset_get_region(context->regset, r);
+  }
+  return r;
+}
+
+int search_pattern(
+  const CachedRegex& pattern,
+  PatternSearch& search,
+  const char* text,
+  int text_length,
+  uint64_t string_id,
+  int start_pos
+) {
+  const bool same_text = string_id != 0 && search.string_id == string_id;
+  const bool still_valid = search.match_pos == ONIG_MISMATCH || search.match_pos >= start_pos;
+  if (same_text && search.start_pos <= start_pos && still_valid) {
+    return search.match_pos;
+  }
+
+  if (!search.region) {
+    search.region = onig_region_new();
+    if (!search.region) {
+      throw std::bad_alloc();
+    }
+  }
+
+  const auto* str = reinterpret_cast<const OnigUChar*>(text);
+  const auto* end = str + text_length;
+  const int r = onig_search(pattern.regex, str, end, str + start_pos, end, search.region, ONIG_OPTION_NONE);
+
+  const bool cacheable = !pattern.has_g_anchor && r >= ONIG_MISMATCH;
+  search.string_id = cacheable ? string_id : 0;
+  search.start_pos = start_pos;
+  search.match_pos = r;
+  return r;
+}
+
+void search_patterns(
+  OnigContext* context,
+  const char* text,
+  int text_length,
+  uint64_t string_id,
+  int start_pos,
+  SearchMatch& match
+) {
+  int best_pos = -1;
+  for (size_t i = 0; i < context->patterns.size(); i++) {
+    PatternSearch& search = context->searches[i];
+    const int pos = search_pattern(*context->patterns[i], search, text, text_length, string_id, start_pos);
+    if (pos < 0 || (match.index >= 0 && pos >= best_pos)) {
+      continue;
+    }
+    match.index = static_cast<int>(i);
+    match.region = search.region;
+    best_pos = pos;
+    if (pos == start_pos) {
+      break;
+    }
+  }
 }
 
 }  // namespace
@@ -169,17 +295,29 @@ OnigContext* create_scanner(const char** patterns, int pattern_count, size_t /*m
   ensure_onig_initialized();
 
   try {
-    auto* context = new OnigContext();
-    context->pattern_count = pattern_count;
-    context->patterns.reserve(static_cast<size_t>(pattern_count));
+    std::unique_ptr<OnigContext, ContextDeleter> context(new OnigContext());
+    const auto capacity = static_cast<size_t>(pattern_count);
+    context->patterns.reserve(capacity);
+    context->pattern_indices.reserve(capacity);
+
+    std::unordered_set<const CachedRegex*> seen;
+    seen.reserve(capacity);
 
     for (int i = 0; i < pattern_count; i++) {
       auto cached = get_or_compile(patterns[i]);
       if (!cached) {
-        delete context;
         return nullptr;
       }
+      if (!seen.insert(cached.get()).second) {
+        continue;
+      }
       context->patterns.push_back(std::move(cached));
+      context->pattern_indices.push_back(i);
+    }
+
+    context->searches.resize(context->patterns.size());
+    if (!context->patterns.empty()) {
+      context->regset = create_regset(context->patterns);
     }
 
     {
@@ -188,81 +326,43 @@ OnigContext* create_scanner(const char** patterns, int pattern_count, size_t /*m
       g.scanner_count += 1;
     }
 
-    return context;
+    return context.release();
   } catch (const std::bad_alloc&) {
     return nullptr;
   }
 }
 
-OnigResult* find_next_match(OnigContext* context, const char* text, int start_pos) {
-  if (!context || !text || start_pos < 0 || context->pattern_count <= 0) {
+OnigResult*
+find_next_match(OnigContext* context, const char* text, int text_length, uint64_t string_id, int start_pos) {
+  if (!context || !text || start_pos < 0 || start_pos > text_length || context->patterns.empty()) {
     return nullptr;
   }
 
   try {
-    const int text_length = static_cast<int>(strlen(text));
-    if (start_pos > text_length) {
+    SearchMatch match;
+    int r = ONIGERR_INVALID_ARGUMENT;
+    if (context->regset && text_length < kRegSetMaxTextLength) {
+      r = search_regset(context, text, text_length, start_pos, match);
+    }
+    if (r < ONIG_MISMATCH) {
+      search_patterns(context, text, text_length, string_id, start_pos, match);
+    }
+
+    if (match.index < 0 || match.region->num_regs <= 0) {
       return nullptr;
     }
 
-    if (!context->region) {
-      context->region = onig_region_new();
-      if (!context->region) {
-        return nullptr;
-      }
+    const int capture_count = match.region->num_regs;
+    context->last_captures.resize(static_cast<size_t>(capture_count) * 2);
+    for (int i = 0; i < capture_count; i++) {
+      context->last_captures[static_cast<size_t>(i) * 2] = match.region->beg[i];
+      context->last_captures[static_cast<size_t>(i) * 2 + 1] = match.region->end[i];
     }
 
-    OnigRegion* region = context->region;
-    int best_index = -1;
-    int best_start = -1;
-    std::vector<int> best_captures;
-
-    for (int i = 0; i < context->pattern_count; i++) {
-      regex_t* regex = context->patterns[static_cast<size_t>(i)]->regex;
-      if (!regex) {
-        continue;
-      }
-
-      onig_region_clear(region);
-      const int r = onig_search(
-        regex,
-        reinterpret_cast<const OnigUChar*>(text),
-        reinterpret_cast<const OnigUChar*>(text + text_length),
-        reinterpret_cast<const OnigUChar*>(text + start_pos),
-        reinterpret_cast<const OnigUChar*>(text + text_length),
-        region,
-        ONIG_OPTION_NONE
-      );
-
-      if (r < 0 || region->num_regs <= 0) {
-        continue;
-      }
-
-      const int match_start = region->beg[0];
-      if (best_index < 0 || match_start < best_start || (match_start == best_start && i < best_index)) {
-        best_index = i;
-        best_start = match_start;
-        best_captures.resize(static_cast<size_t>(region->num_regs) * 2);
-        for (int j = 0; j < region->num_regs; j++) {
-          best_captures[static_cast<size_t>(j) * 2] = region->beg[j];
-          best_captures[static_cast<size_t>(j) * 2 + 1] = region->end[j];
-        }
-      }
-
-      if (match_start == start_pos && best_index == i) {
-        break;
-      }
-    }
-
-    if (best_index < 0) {
-      return nullptr;
-    }
-
-    context->last_captures = std::move(best_captures);
-    context->last_result.pattern_index = best_index;
+    context->last_result.pattern_index = context->pattern_indices[static_cast<size_t>(match.index)];
     context->last_result.match_start = context->last_captures[0];
     context->last_result.match_end = context->last_captures[1];
-    context->last_result.capture_count = static_cast<int>(context->last_captures.size() / 2);
+    context->last_result.capture_count = capture_count;
     context->last_result.capture_indices = context->last_captures.data();
     return &context->last_result;
   } catch (const std::bad_alloc&) {
@@ -279,14 +379,6 @@ void free_scanner(OnigContext* context) {
     return;
   }
 
-  if (context->region) {
-    onig_region_free(context->region, 1);
-    context->region = nullptr;
-  }
-  context->last_result.capture_indices = nullptr;
-  context->last_captures.clear();
-  context->patterns.clear();
-
   {
     auto& g = cache();
     std::lock_guard<std::mutex> lock(g.mutex);
@@ -295,5 +387,5 @@ void free_scanner(OnigContext* context) {
     }
   }
 
-  delete context;
+  free_context(context);
 }
