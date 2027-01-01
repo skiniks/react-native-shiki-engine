@@ -239,20 +239,20 @@ catalogs:
       version: 20.2.0
   shiki:
     '@shikijs/core':
-      specifier: ^4.6.1
-      version: 4.6.1
+      specifier: ^4.8.3
+      version: 4.8.3
     '@shikijs/engine-oniguruma':
-      specifier: ^4.6.1
-      version: 4.6.1
+      specifier: ^4.8.3
+      version: 4.8.3
     '@shikijs/langs':
-      specifier: ^4.6.1
-      version: 4.6.1
+      specifier: ^4.8.3
+      version: 4.8.3
     '@shikijs/themes':
-      specifier: ^4.6.1
-      version: 4.6.1
+      specifier: ^4.8.3
+      version: 4.8.3
     '@shikijs/types':
-      specifier: ^4.6.1
-      version: 4.6.1
+      specifier: ^4.8.3
+      version: 4.8.3
     '@shikijs/vscode-textmate':
       specifier: ^10.1.0
       version: 10.1.0
@@ -300,16 +300,16 @@ importers:
     dependencies:
       '@shikijs/core':
         specifier: catalog:shiki
-        version: 4.6.1
+        version: 4.8.3
       '@shikijs/engine-oniguruma':
         specifier: catalog:shiki
-        version: 4.6.1
+        version: 4.8.3
       '@shikijs/langs':
         specifier: catalog:shiki
-        version: 4.6.1
+        version: 4.8.3
       '@shikijs/themes':
         specifier: catalog:shiki
-        version: 4.6.1
+        version: 4.8.3
       expo:
         specifier: catalog:react
         version: 58.0.21(@babel/core@7.29.7(supports-color@8.1.1))(@typescript/typescript6@6.0.2)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native-community/cli@20.2.0(@typescript/typescript6@6.0.2)(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
@@ -413,13 +413,13 @@ importers:
     dependencies:
       '@shikijs/core':
         specifier: catalog:shiki
-        version: 4.6.1
+        version: 4.8.3
       '@shikijs/langs':
         specifier: catalog:shiki
-        version: 4.6.1
+        version: 4.8.3
       '@shikijs/themes':
         specifier: catalog:shiki
-        version: 4.6.1
+        version: 4.8.3
       react:
         specifier: catalog:react
         version: 19.3.0
@@ -456,19 +456,19 @@ importers:
         version: 0.3.1(@typescript-eslint/eslint-plugin@8.68.0(@typescript-eslint/parser@8.71.2(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1))(@typescript-eslint/typescript-estree@8.76.0(@typescript/typescript6@6.0.2)(supports-color@8.1.1)(tsrs@7.1.0-rc.5))(@typescript-eslint/utils@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0-rc.5))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(supports-color@8.1.1)(tsrs@7.1.0-rc.5)
       '@shikijs/core':
         specifier: catalog:shiki
-        version: 4.6.1
+        version: 4.8.3
       '@shikijs/engine-oniguruma':
         specifier: catalog:shiki
-        version: 4.6.1
+        version: 4.8.3
       '@shikijs/langs':
         specifier: catalog:shiki
-        version: 4.6.1
+        version: 4.8.3
       '@shikijs/themes':
         specifier: catalog:shiki
-        version: 4.6.1
+        version: 4.8.3
       '@shikijs/types':
         specifier: catalog:shiki
-        version: 4.6.1
+        version: 4.8.3
       '@shikijs/vscode-textmate':
         specifier: catalog:shiki
         version: 10.1.0
@@ -2332,28 +2332,28 @@ packages:
   '@rolldown/pluginutils@1.0.1':
     resolution: {integrity: sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==}
 
-  '@shikijs/core@4.6.1':
-    resolution: {integrity: sha512-uYEPnOiM5pR40dS6J1GpG3iL36M3VW884FTArGwI9rDqo9rYcEVyHhNHxiXVh/z0K3kcUC/m3cBVlQtzGCO/Ig==}
+  '@shikijs/core@4.8.3':
+    resolution: {integrity: sha512-gMEJ06JRc3ENitcN/z47h/G1FhgqYmQx9CR67ByAfLW4sUXeXkMDW25N/BPSo/IhQKZpXN2ZtQ2V3JzYr8upSw==}
     engines: {node: '>=20'}
 
-  '@shikijs/engine-oniguruma@4.6.1':
-    resolution: {integrity: sha512-wunjYWBE9BPCWoGzS/kKFBJ9u0sX1a9nnxngZVXqvkF4/VwYwNmeBGxGKh329jNW6Y1U1B5mNyySedWVMPIPbA==}
+  '@shikijs/engine-oniguruma@4.8.3':
+    resolution: {integrity: sha512-yrPs+6wtK9+5HS6nSqlK0x2S2w7KQibNlvwXOiiXEYIaxLBTHBUk5u+oxrdmaVsnoyZ1ibfoN2bEfGs2QvkI5w==}
     engines: {node: '>=20'}
 
-  '@shikijs/langs@4.6.1':
-    resolution: {integrity: sha512-i03/MF+GCF4BlafJuojpJEcq6oDXNSRJ3BECJbts/C+s/EZG7m/T76RVxzOZloiKgxLyEt4pmfOvXgl2fJno7Q==}
+  '@shikijs/langs@4.8.3':
+    resolution: {integrity: sha512-YEcDgTu20OfqOQrSyhSs/3Q8fIUigr0H7K4csxuXAsvKV6qzPPNBdj9imCSkIRjOAhw7hBGXsI6048y4BYmhcg==}
     engines: {node: '>=20'}
 
-  '@shikijs/primitive@4.6.1':
-    resolution: {integrity: sha512-iOKuil68JfiDNmdbPojpOCv0tuznlJVy2vQJv5RBrREw7mpQIedcvzMLjk+kWoHzIor80Xqq2BEv30QFnhc4fQ==}
+  '@shikijs/primitive@4.8.3':
+    resolution: {integrity: sha512-3Hi50hRKxU4sZ90gIxTJB1WCKnYQgt8C28Q9Hmaj6smutqXd7Wk0Woo1xqOBVNsMYTz4EXoI3cOrjzein1emcw==}
     engines: {node: '>=20'}
 
-  '@shikijs/themes@4.6.1':
-    resolution: {integrity: sha512-o2HwYlLvvxmVug8UGrCTrMhgRhNSya393fgH5gZR2KKthhAUCmTHmUdME/qIGtSKlmWCtyoi8CCTjtpFEdTJJA==}
+  '@shikijs/themes@4.8.3':
+    resolution: {integrity: sha512-ayFNX3UPqrLTDnRh2uXZ3y4lFTUL0fsNOzvRkqtBrxyvYqaCoXNpP5p2uSHVyVw6BL2xbke4Zv1HPIIA4j+LHA==}
     engines: {node: '>=20'}
 
-  '@shikijs/types@4.6.1':
-    resolution: {integrity: sha512-0YTw9HSOBrPd+z8JzPr/z5HUWd8MqDDnud3zPtovcjtn+qxdEr03eWNRIN63PFDPZHfWeDEsi1J8r15LuENaPA==}
+  '@shikijs/types@4.8.3':
+    resolution: {integrity: sha512-VpkobmbZgIelQbgGlfK/l9F64d671VQTA3OT9yrtyQFGABVEo2B0QJ/kKDnCjGk7CpZWOqBhodAxDP7FGFLM8Q==}
     engines: {node: '>=20'}
 
   '@shikijs/vscode-textmate@10.1.0':
@@ -8480,34 +8480,34 @@ snapshots:
 
   '@rolldown/pluginutils@1.0.1': {}
 
-  '@shikijs/core@4.6.1':
+  '@shikijs/core@4.8.3':
     dependencies:
-      '@shikijs/primitive': 4.6.1
-      '@shikijs/types': 4.6.1
+      '@shikijs/primitive': 4.8.3
+      '@shikijs/types': 4.8.3
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
       hast-util-to-html: 9.0.7
 
-  '@shikijs/engine-oniguruma@4.6.1':
+  '@shikijs/engine-oniguruma@4.8.3':
     dependencies:
-      '@shikijs/types': 4.6.1
+      '@shikijs/types': 4.8.3
       '@shikijs/vscode-textmate': 10.1.0
 
-  '@shikijs/langs@4.6.1':
+  '@shikijs/langs@4.8.3':
     dependencies:
-      '@shikijs/types': 4.6.1
+      '@shikijs/types': 4.8.3
 
-  '@shikijs/primitive@4.6.1':
+  '@shikijs/primitive@4.8.3':
     dependencies:
-      '@shikijs/types': 4.6.1
+      '@shikijs/types': 4.8.3
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
-  '@shikijs/themes@4.6.1':
+  '@shikijs/themes@4.8.3':
     dependencies:
-      '@shikijs/types': 4.6.1
+      '@shikijs/types': 4.8.3
 
-  '@shikijs/types@4.6.1':
+  '@shikijs/types@4.8.3':
     dependencies:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
