@@ -41,11 +41,11 @@ catalogs:
     '@react-native-community/cli-platform-android': ^20.2.0
     '@react-native-community/cli-platform-ios': ^20.2.0
   shiki:
-    '@shikijs/core': ^4.6.1
-    '@shikijs/engine-oniguruma': ^4.6.1
-    '@shikijs/langs': ^4.6.1
-    '@shikijs/themes': ^4.6.1
-    '@shikijs/types': ^4.6.1
+    '@shikijs/core': ^4.8.3
+    '@shikijs/engine-oniguruma': ^4.8.3
+    '@shikijs/langs': ^4.8.3
+    '@shikijs/themes': ^4.8.3
+    '@shikijs/types': ^4.8.3
     '@shikijs/vscode-textmate': ^10.1.0
   types:
     '@types/node': ^26.6.12
